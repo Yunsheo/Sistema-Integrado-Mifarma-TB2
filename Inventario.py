@@ -1,5 +1,5 @@
 # MÓDULO 1: REGISTRO DE PRODUCTOS Y CONTROL DE INVENTARIO - MIFARMA
-# Responsable: Yadiel Yunsheo Vivanco Arbito
+# Responsable: Yadiel Vivanco - Módulo de Inventario
 
 def moduloinventario(codigos, nombres, stocks, stock_minimos):
     opcion = ""
