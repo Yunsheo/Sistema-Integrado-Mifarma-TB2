@@ -1,5 +1,5 @@
 # SISTEMA DE REGISTRO DE VENTAS "MI FARMA"
-
+# RESPONSABLE : FRANZ CACERES MIRANDA
 def moduloventas():
     total_turno = 0
     numero_boleta = 0
