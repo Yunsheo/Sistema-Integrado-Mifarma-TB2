@@ -1,103 +1,138 @@
-# ============================================================
 # TRABAJO PARCIAL - FUNDAMENTOS DE PROGRAMACIÓN 1
 # Caso: Mifarma - Control de caídas de servicios informáticos
-# ALTERNATIVA 2: Registro continuo con estructura while
-# ============================================================
-# A diferencia de la Alternativa 1 (cantidad fija con for), aquí el
-# usuario NO indica cuántas verificaciones hará: el programa sigue
-# registrando mientras el usuario responda "s" a "¿Desea registrar otra?".
-# Además analiza las caídas consecutivas para detectar fallas graves.
+# ALTERNATIVA 3: Monitoreo de varios servicios (bucles anidados y listas)
+
+def clasificar(disponibilidad, interrupciones):
+    """Devuelve el mensaje de conclusión según la disponibilidad."""
+    if interrupciones == 0:
+        return "Estable. No se presentaron interrupciones."
+    elif disponibilidad >= 95:
+        return "Interrupciones ocasionales. Seguir monitoreando."
+    elif disponibilidad >= 80:
+        return "Interrupciones frecuentes. Revisar servidores y conexión."
+    else:
+        return "Estado crítico. Activar el plan de contingencia."
 
 
 def modulomonitoreo():
-    print("=== MONITOREO DE SERVICIOS INFORMÁTICOS - MIFARMA (Alternativa 2) ===")
+    print("=== MONITOREO DE SERVICIOS INFORMÁTICOS - MIFARMA (Alternativa 3) ===")
     print()
 
     # ==========================================================
     # a. ENTRADA
     # ==========================================================
-    # - Nombre del servicio
-    # - Estado del servicio en cada verificación (1 = Operativo, 2 = Caído)
-    # - Respuesta "s" / "n" para continuar o terminar
+    # - Cantidad de servicios a evaluar
+    # - Nombre de cada servicio
+    # - Cantidad de verificaciones de cada servicio
+    # - Estado en cada verificación (1 = Operativo, 2 = Caído)
 
-    # Paso 1: Solicita el nombre del servicio (no puede quedar vacío)
-    servicio = input("Nombre del servicio a verificar (ej. Sistema de ventas): ")
-    while servicio.strip() == "":
-        print("El nombre no puede estar vacío.")
-        servicio = input("Nombre del servicio a verificar (ej. Sistema de ventas): ")
+    # Listas para guardar los resultados de cada servicio
+    nombres = []
+    totales = []
+    caidas = []
+    disponibilidades = []
 
-    # Contadores del proceso
-    total = 0
-    correctas = 0
-    interrupciones = 0
-    seguidas = 0          # caídas consecutivas actuales
-    max_seguidas = 0      # mayor cantidad de caídas consecutivas
+    # Paso 1: Solicita la cantidad de servicios (debe ser mayor que 0)
+    cantidad_servicios = int(input("Cantidad de servicios a evaluar: "))
+    while cantidad_servicios <= 0:
+        print("La cantidad debe ser mayor que 0.")
+        cantidad_servicios = int(input("Cantidad de servicios a evaluar: "))
 
-    # Paso 2: Estructura repetitiva while (se ejecuta al menos una vez)
-    continuar = "s"
-    print()
-    while continuar == "s":
-        total = total + 1
-        print("Verificación", total)
-        estado = input("Estado del servicio (1 = Operativo, 2 = Caído): ")
-
-        # validación: solo se acepta 1 o 2
-        while estado != "1" and estado != "2":
-            print("Dato no válido. Escriba 1 o 2.")
-            estado = input("Estado del servicio (1 = Operativo, 2 = Caído): ")
-
-        # Paso 3: Si está operativo, aumenta correctas y reinicia la racha de caídas
-        if estado == "1":
-            correctas = correctas + 1
-            seguidas = 0
-        # Paso 4: Si está caído, aumenta interrupciones y la racha de caídas
-        else:
-            interrupciones = interrupciones + 1
-            seguidas = seguidas + 1
-            if seguidas > max_seguidas:
-                max_seguidas = seguidas
-
-        # Paso 5: Pregunta si desea registrar otra verificación
-        continuar = input("¿Desea registrar otra verificación? (s/n): ").lower()
-        while continuar != "s" and continuar != "n":
-            print("Dato no válido. Escriba s o n.")
-            continuar = input("¿Desea registrar otra verificación? (s/n): ").lower()
+    # ==========================================================
+    # b. PROCESOS
+    # ==========================================================
+    # Paso 2: Bucle externo: se repite una vez por cada servicio
+    for s in range(1, cantidad_servicios + 1):
         print()
+        print("--- Servicio", s, "de", cantidad_servicios, "---")
+        nombre = input("Nombre del servicio (ej. Sistema de ventas): ")
+        while nombre.strip() == "":
+            print("El nombre no puede estar vacío.")
+            nombre = input("Nombre del servicio (ej. Sistema de ventas): ")
 
-    # Paso 6: Calcula el porcentaje de disponibilidad (total siempre es >= 1)
-    disponibilidad = round(correctas / total * 100, 2)
+        cantidad = int(input("Cantidad de verificaciones: "))
+        while cantidad <= 0:
+            print("La cantidad debe ser mayor que 0.")
+            cantidad = int(input("Cantidad de verificaciones: "))
 
-    # Paso 7: Analiza los resultados para identificar interrupciones frecuentes
-    if interrupciones == 0:
-        presento = "No"
-        mensaje = "No se presentaron interrupciones. El servicio es estable."
-    elif disponibilidad >= 95:
-        presento = "Sí"
-        mensaje = "Hubo interrupciones ocasionales. Se recomienda seguir monitoreando."
-    elif disponibilidad >= 80:
-        presento = "Sí"
-        mensaje = "Hubo interrupciones frecuentes. Se recomienda revisar servidores y conexión."
-    else:
-        presento = "Sí"
-        mensaje = "Estado crítico. Se recomienda activar el plan de contingencia."
+        correctas = 0
+        interrupciones = 0
 
-    # Análisis adicional: caídas consecutivas (posible falla grave)
-    if max_seguidas >= 3:
-        alerta = "ALERTA: se detectaron 3 o más caídas seguidas. Posible falla grave."
-    else:
-        alerta = "Sin caídas consecutivas graves."
+        # Paso 3: Bucle interno: se repite una vez por cada verificación
+        for i in range(1, cantidad + 1):
+            estado = input("Verificación " + str(i) + " (1 = Operativo, 2 = Caído): ")
+            while estado != "1" and estado != "2":
+                print("Dato no válido. Escriba 1 o 2.")
+                estado = input("Verificación " + str(i) + " (1 = Operativo, 2 = Caído): ")
+
+            # Paso 4 y 5: actualiza los contadores
+            if estado == "1":
+                correctas = correctas + 1
+            else:
+                interrupciones = interrupciones + 1
+
+        # Paso 6: Calcula la disponibilidad y guarda los datos en las listas
+        disponibilidad = round(correctas / cantidad * 100, 2)
+        nombres.append(nombre)
+        totales.append(cantidad)
+        caidas.append(interrupciones)
+        disponibilidades.append(disponibilidad)
+
+    # Paso 7: Analiza todos los servicios y busca el que requiere más atención
+    peor = 0
+    mejor = 0
+    total_verificaciones = 0
+    total_caidas = 0
+    for k in range(len(nombres)):
+        total_verificaciones = total_verificaciones + totales[k]
+        total_caidas = total_caidas + caidas[k]
+        if disponibilidades[k] < disponibilidades[peor]:
+            peor = k
+        if disponibilidades[k] > disponibilidades[mejor]:
+            mejor = k
+
+    disponibilidad_global = round(
+        (total_verificaciones - total_caidas) / total_verificaciones * 100, 2
+    )
 
     # ==========================================================
     # c. SALIDA
     # ==========================================================
-    print("=========== RESULTADOS ===========")
-    print("Servicio evaluado:", servicio)
-    print("Total de verificaciones realizadas:", total)
-    print("Verificaciones correctas:", correctas)
-    print("Interrupciones registradas:", interrupciones)
-    print("Máximo de caídas consecutivas:", max_seguidas)
-    print("Disponibilidad del servicio:", disponibilidad, "%")
-    print("¿El servicio presentó interrupciones?:", presento)
-    print("Conclusión:", mensaje)
-    print("Análisis de caídas:", alerta)
+    print()
+    print("=========== RESULTADOS POR SERVICIO ===========")
+    for k in range(len(nombres)):
+        print("Servicio:", nombres[k])
+        print("  Verificaciones:", totales[k])
+        print("  Verificaciones correctas:", totales[k] - caidas[k])
+        print("  Verificaciones con fallas:", caidas[k])
+        print("  Disponibilidad:", disponibilidades[k], "%")
+        print("  Conclusión:", clasificar(disponibilidades[k], caidas[k]))
+        print()
 
+    print("=========== RESUMEN GENERAL ===========")
+    print("Servicios evaluados:", len(nombres))
+    print("Total de verificaciones:", total_verificaciones)
+    print("Total de interrupciones:", total_caidas)
+    print("Disponibilidad global:", disponibilidad_global, "%")
+    if len(nombres) == 1:
+        print("Se evaluó un solo servicio; no corresponde comparar servicios.")
+        if total_caidas == 0:
+            print("No se registraron caídas.")
+        else:
+            print("El servicio evaluado presenta fallas y requiere revisión.")
+    elif disponibilidades[mejor] == disponibilidades[peor]:
+        print("Todos los servicios tienen la misma disponibilidad:",
+              disponibilidades[mejor], "%")
+        if total_caidas == 0:
+            print("No se registraron caídas.")
+        else:
+            print("Según la disponibilidad, todos tienen la misma prioridad de revisión.")
+    else:
+        print("Servicio más estable:", nombres[mejor],
+              "(", disponibilidades[mejor], "% )")
+        print("Servicio que requiere atención primero:", nombres[peor],
+              "(", disponibilidades[peor], "% )")
+
+
+if __name__ == "__main__":
+    modulomonitoreo()
